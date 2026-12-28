@@ -4,6 +4,13 @@ A neighborhood tool-lending board: borrow what you need, lend what you don't.
 Neighbors list tools, request them for a range of dates, and get notifications
 and overdue reminders through n8n.
 
+**Live demo:** https://lendloop-tau-seven.vercel.app
+
+The demo runs the web app on Vercel and the backend on Convex. n8n and NestJS are
+not hosted, so the demo sends no notifications or reminders: they show as retrying,
+then failed, on the Automation page. The full setup runs locally, as described below.
+Sign-in uses a Clerk development instance.
+
 ## Screenshots
 
 **Landing page.** Anyone can see which tools are available.
@@ -284,7 +291,7 @@ Admins are also users, so they have the same rights over their own tools and loa
   secret for a short time.
 - **n8n:** queue mode with Postgres instead of one container with SQLite, behind
   HTTPS and single sign-on. The Convex address in two of the workflows would change.
-- **Convex:** a cloud deployment, with `ALLOW_SEED` unset.
+- **Clerk:** a production instance, which needs its own domain.
 - **Monitoring:** alerts for failed events and runs, not only a page to look at.
 - **Audit log:** who removed a listing is stored, but role and trust changes are not.
 - **Data retention:** delete old events, reminders and failures on a schedule, and
