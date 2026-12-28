@@ -291,6 +291,5 @@ Admins are also users, so they have the same rights over their own tools and loa
 
 ## Credits
 
-The landing page headline is adapted from [React Bits](https://github.com/DavidHDev/react-bits)
-and the hover effect from [Aceternity UI](https://ui.aceternity.com/licence). Both
-keep their own licenses.
+The landing page headline is adapted from [React Bits](https://github.com/DavidHDev/react-bits),
+which keeps its own license.

@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 type Step = { title: string; description: string; icon: ReactNode };
 
 /** The steps in order. On hover, the card's border and icon fill with green. */
-export function HoverCards({ items }: { items: Step[] }) {
+export function StepCards({ steps }: { steps: Step[] }) {
   return (
     <ol className="grid gap-4 sm:grid-cols-3">
-      {items.map(({ title, description, icon }) => (
+      {steps.map(({ title, description, icon }) => (
         <li
           key={title}
           className="group rounded-lg border bg-card p-5 transition-colors hover:border-primary motion-reduce:transition-none"

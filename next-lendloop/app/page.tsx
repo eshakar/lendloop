@@ -4,13 +4,11 @@ import dynamic from "next/dynamic";
 import { LinkButton } from "@/components/app/link-button";
 import { Logo } from "@/components/app/logo";
 import { AvailableTools } from "@/components/landing/available-tools";
+import { StepCards } from "@/components/landing/step-cards";
 
 // Loaded separately, so the animation library stays out of every other page.
 const RevealText = dynamic(() =>
   import("@/components/landing/reveal-text").then((module) => module.RevealText),
-);
-const HoverCards = dynamic(() =>
-  import("@/components/landing/hover-cards").then((module) => module.HoverCards),
 );
 
 const STEPS = [
@@ -74,8 +72,8 @@ export default function LandingPage() {
         </section>
 
         <section>
-          <h2 className="mb-3 text-2xl font-semibold">How it works</h2>
-          <HoverCards items={STEPS} />
+          <h2 className="mb-5 text-2xl font-semibold">How it works</h2>
+          <StepCards steps={STEPS} />
         </section>
 
         <section>
