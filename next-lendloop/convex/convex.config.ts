@@ -6,6 +6,10 @@ const app = defineApp({
   env: {
     CLERK_JWT_ISSUER_DOMAIN: v.string(),
     APP_TIMEZONE: v.string(),
+    // Where loan events go, for example http://localhost:5678/webhook/loan-events
+    N8N_WEBHOOK_URL: v.string(),
+    // Signs those requests. n8n holds the same value in a credential.
+    CONVEX_TO_N8N_SECRET: v.string(),
     // Set only on development deployments. The seed function refuses to run without it.
     ALLOW_SEED: v.optional(v.literal("true")),
   },

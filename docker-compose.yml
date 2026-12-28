@@ -1,0 +1,44 @@
+# Runs n8n and the notification service. Convex and Next.js run on the host.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.7.6
+    restart: unless-stopped
+    depends_on:
+      notifications:
+        condition: service_healthy
+    ports:
+      # Reachable from this computer only.
+      - "127.0.0.1:5678:5678"
+    environment:
+      # Encrypts the credentials stored in n8n. Changing it makes them unreadable.
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set it in .env}
+      GENERIC_TIMEZONE: ${APP_TIMEZONE:?Set it in .env}
+      TZ: ${APP_TIMEZONE:?Set it in .env}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      # Run history holds user IDs and tool names, so it is deleted after 7 days.
+      EXECUTIONS_DATA_MAX_AGE: "168"
+    volumes:
+      - n8n-data:/home/node/.n8n
+    healthcheck:
+      # Ready means the database is set up, which n8n/setup.mjs needs.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz/readiness || exit 1"]
+      start_period: 60s
+      start_interval: 2s
+    extra_hosts:
+      # Lets n8n reach Convex on the host. Docker Desktop has this name built in, Linux does not.
+      - "host.docker.internal:host-gateway"
+
+  notifications:
+    build: ./nest-lendloop
+    restart: unless-stopped
+    # No published port. Only n8n can reach it, at http://notifications:3001.
+    environment:
+      PORT: "3001"
+      N8N_TO_NEST_SECRET: ${N8N_TO_NEST_SECRET:?Set it in .env}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?Set it in .env}
+      DELIVERY_DRIVER: ${DELIVERY_DRIVER:-mock}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+
+volumes:
+  n8n-data:

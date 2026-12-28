@@ -1,16 +1,20 @@
+import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { assertCanChangeStatus } from "./loanRules";
 import type { LoanEventType, LoanStatus } from "./validators";
 
-/** Saves a notification in the same transaction as the loan change. */
+/**
+ * Saves a notification and schedules its delivery, in the same transaction as
+ * the loan change. Either all of it happens, or none of it.
+ */
 export async function recordLoanEvent(
   ctx: MutationCtx,
   loan: Pick<Doc<"loans">, "_id" | "lenderId" | "borrowerId">,
   type: LoanEventType,
 ): Promise<void> {
   const isForLender = type === "loan.created" || type === "loan.cancelled";
-  await ctx.db.insert("outboxEvents", {
+  const id = await ctx.db.insert("outboxEvents", {
     // Each change happens at most once per loan, so this ID is unique and stable.
     eventId: `${loan._id}:${type}`,
     type,
@@ -19,6 +23,7 @@ export async function recordLoanEvent(
     status: "pending",
     attempts: 0,
   });
+  await ctx.scheduler.runAfter(0, internal.outbox.deliver, { id });
 }
 
 /** The only place that changes a loan's status. */
