@@ -9,6 +9,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { formatDate, formatDateRange, formatDay } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
+import { LoanActions } from "./loan-actions";
 import { LoanStatusBadge } from "./loan-status-badge";
 
 type Activity = FunctionReturnType<typeof api.loans.get>["activity"][number];
@@ -46,6 +47,10 @@ export function LoanDetails({ loanId, viewer }: { loanId: string; viewer: "lende
           )}
         </div>
         <LoanStatusBadge loan={loan} />
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
+        <LoanActions loan={loan} viewer={viewer} />
       </div>
 
       <section className="mt-5 border-t pt-5">
