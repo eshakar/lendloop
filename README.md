@@ -132,6 +132,30 @@ npm run typecheck
 npm test
 ```
 
+## Hosting n8n
+
+`docker-compose.server.yml` adds what a public server needs. Caddy gets an HTTPS
+certificate and forwards one address only, `POST /webhook/loan-events`. The n8n
+editor and NestJS stay private.
+
+You need a Linux server with 2 GB of memory and Docker, SSH access to it, and a name
+that points to it. Everything runs from your own computer:
+
+1. Copy `.env.example` to `.env.production.local`. Use new secrets, fill in the server
+   part at the end, and set the same two signing secrets in the Convex production
+   deployment.
+2. Connect Docker to the server, start the containers, and load the workflows:
+
+   ```sh
+   docker context create lendloop --docker host=ssh://root@SERVER_ADDRESS
+   docker --context lendloop compose --env-file .env.production.local up -d --build --wait
+   node --env-file=.env.production.local nest-lendloop/n8n/setup.mjs
+   ```
+
+3. In Convex, set `N8N_WEBHOOK_URL` to `https://YOUR_NAME/webhook/loan-events`.
+4. To open the editor, run `ssh -L 5679:127.0.0.1:5678 root@SERVER_ADDRESS` and go to
+   http://localhost:5679.
+
 ## Environment variables
 
 | Name | Where it is set | Purpose |
@@ -148,6 +172,9 @@ npm test
 | `N8N_TO_CONVEX_SECRET` | Convex and `.env` | Signs requests from n8n to Convex |
 | `N8N_TO_NEST_SECRET` | `.env` | Signs requests from n8n to NestJS |
 | `N8N_ENCRYPTION_KEY` | `.env` | Encrypts the credentials stored in n8n |
+| `N8N_DOMAIN` | `.env.production.local`, server only | Public name of the n8n server, for its HTTPS certificate |
+| `CONVEX_SITE_URL` | `.env.production.local`, server only | Where n8n reaches the Convex production deployment |
+| `DOCKER_CONTEXT`, `COMPOSE_FILE`, `COMPOSE_PATH_SEPARATOR`, `COMPOSE_ENV_FILES` | `.env.production.local`, server only | Point the Docker commands at the server and its settings |
 | `ALLOW_SEED` | Convex, development only | The seed function refuses to run without it |
 | `DELIVERY_DRIVER` | `.env` | `mock` (default) writes a log line, `email` sends through Resend |
 | `RESEND_API_KEY`, `EMAIL_FROM` | `.env` | Only needed for the `email` driver |
@@ -300,8 +327,8 @@ Admins are also users, so they have the same rights over their own tools and loa
 
 - **Secrets:** a managed secret store, with rotation that accepts the old and new
   secret for a short time.
-- **n8n:** queue mode with Postgres instead of one container with SQLite, behind
-  HTTPS and single sign-on. The Convex address in two of the workflows would change.
+- **n8n:** queue mode with Postgres instead of one container with SQLite, and single
+  sign-on for the editor.
 - **Clerk:** a production instance, which needs its own domain.
 - **Monitoring:** alerts for failed events and runs, not only a page to look at.
 - **Audit log:** who removed a listing is stored, but role and trust changes are not.

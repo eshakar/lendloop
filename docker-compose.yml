@@ -8,7 +8,7 @@ services:
         condition: service_healthy
     ports:
       # Reachable from this computer only.
-      - "127.0.0.1:5678:5678"
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
     environment:
       # Encrypts the credentials stored in n8n. Changing it makes them unreadable.
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set it in .env}

@@ -16,9 +16,15 @@ const credentials = [
   return { id, name, type: 'crypto', data: { hmacSecret } };
 });
 
+// The workflow files point to Convex on this computer. A server needs the cloud address.
+const LOCAL_CONVEX = 'http://host.docker.internal:3211';
+const convexUrl = process.env.CONVEX_SITE_URL || LOCAL_CONVEX;
+
 const folder = join(import.meta.dirname, 'workflows');
 const workflows = readdirSync(folder).map((file) =>
-  JSON.parse(readFileSync(join(folder, file), 'utf8')),
+  JSON.parse(
+    readFileSync(join(folder, file), 'utf8').replaceAll(LOCAL_CONVEX, convexUrl),
+  ),
 );
 
 /** Runs a shell command in the n8n container, with data on standard input. */

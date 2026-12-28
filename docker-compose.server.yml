@@ -1,0 +1,45 @@
+# Added on top of docker-compose.yml to run n8n on a public server. See "Hosting n8n"
+# in the README. Convex can reach the loan webhook. Everything else stays private.
+services:
+  n8n:
+    environment:
+      # Requests arrive through one proxy, Caddy.
+      N8N_PROXY_HOPS: "1"
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on:
+      n8n:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      # Keeps the HTTPS certificate between restarts.
+      - caddy-data:/data
+
+configs:
+  caddyfile:
+    content: |
+      ${N8N_DOMAIN:?Set it in .env.production.local} {
+        @loanEvent {
+          method POST
+          path /webhook/loan-events
+        }
+        handle @loanEvent {
+          request_body {
+            max_size 10KB
+          }
+          reverse_proxy n8n:5678
+        }
+        handle {
+          respond 404
+        }
+      }
+
+volumes:
+  caddy-data:
