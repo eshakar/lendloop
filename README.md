@@ -189,11 +189,22 @@ step could move into n8n, at the cost of that separation.
 5. n8n answers 200 only after NestJS confirms. Convex then marks the event as
    delivered. Any other answer means a retry.
 
+![n8n workflow that checks a loan event's signature and asks NestJS to deliver it](nest-lendloop/docs/workflow-request-notification.png)
+
 **When a loan is overdue**
 
 1. Every day at 9:00, n8n asks Convex for overdue loans without a reminder today.
 2. It handles one loan at a time, so one failure does not stop the others.
 3. It saves each result in Convex, where it shows in the loan's timeline.
+
+![n8n workflow that sends overdue reminders one loan at a time](nest-lendloop/docs/workflow-overdue-reminders.png)
+
+**When a workflow fails**
+
+n8n starts the error workflow, which sends a short summary to Convex. It shows on
+the Automation page.
+
+![n8n workflow that reports a failed run to Convex](nest-lendloop/docs/workflow-error-handler.png)
 
 n8n is pinned to 3.7.6, the stable release when this was built, so an update cannot
 change the workflows unnoticed.
