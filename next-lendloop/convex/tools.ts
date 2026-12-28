@@ -15,7 +15,8 @@ const toolFields = { name: v.string(), category, condition, description: v.strin
 
 /** Trims the text fields and checks their length on the server. */
 function cleanText(input: { name: string; description: string }) {
-  const name = input.name.trim();
+  // The name goes into email subjects, so line breaks become spaces.
+  const name = input.name.replace(/\s+/g, " ").trim();
   const description = input.description.trim();
   if (name.length === 0 || name.length > MAX_NAME) {
     throw new ConvexError(`Name must be between 1 and ${MAX_NAME} characters.`);

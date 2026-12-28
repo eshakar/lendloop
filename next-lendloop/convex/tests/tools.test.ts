@@ -33,6 +33,13 @@ describe("listing tools", () => {
 });
 
 describe("writing tools", () => {
+  it("keeps line breaks out of names, which go into email subjects", async () => {
+    const { lender } = await setup();
+    await lender.mutation(api.tools.create, { ...sampleTool, name: "Rake\r\nBcc: x" });
+    const names = (await lender.query(api.tools.listMine, {})).map((tool) => tool.name);
+    expect(names).toContain("Rake Bcc: x");
+  });
+
   it("trims text and enforces length limits on the server", async () => {
     const { lender } = await setup();
     await expect(lender.mutation(api.tools.create, { ...sampleTool, name: "   " })).rejects.toThrow("Name");

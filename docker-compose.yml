@@ -32,6 +32,9 @@ services:
     build: ./nest-lendloop
     restart: unless-stopped
     # No published port. Only n8n can reach it, at http://notifications:3001.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     environment:
       PORT: "3001"
       N8N_TO_NEST_SECRET: ${N8N_TO_NEST_SECRET:?Set it in .env}
