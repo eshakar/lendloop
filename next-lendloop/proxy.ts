@@ -2,7 +2,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 
 // Makes the Clerk session available to the app. It does not protect routes:
 // app/(app)/layout.tsx requires sign-in, and Convex functions protect the data.
-export default clerkMiddleware();
+export default clerkMiddleware({ signInUrl: "/sign-in" });
 
 export const config = {
   matcher: [

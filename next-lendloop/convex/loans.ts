@@ -4,7 +4,7 @@ import { requireLoanParty, requireUser } from "./lib/auth";
 import { isValidDate, today } from "./lib/dates";
 import { changeLoanStatus, recordLoanEvent } from "./lib/loanChanges";
 import { datesOverlap, isOverdue } from "./lib/loanRules";
-import { getApprovedLoans, loanView } from "./lib/views";
+import { getApprovedLoans, loanActivity, loanView } from "./lib/views";
 
 const MAX_LISTED = 200;
 
@@ -96,7 +96,10 @@ export const get = query({
   args: { loanId: v.id("loans") },
   handler: async (ctx, args) => {
     const { loan } = await requireLoanParty(ctx, args.loanId, "either");
-    return loanView(ctx, loan, today());
+    return {
+      ...(await loanView(ctx, loan, today())),
+      activity: await loanActivity(ctx, loan),
+    };
   },
 });
 

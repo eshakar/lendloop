@@ -1,11 +1,10 @@
 "use client";
 
 import { useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { ConfirmButton } from "@/components/app/confirm-button";
 import { EmptyState, LoadingState } from "@/components/app/states";
-import { PersonName } from "@/components/app/person-name";
-import { capitalize } from "@/components/tools/tool-options";
-import type { Tool } from "@/components/tools/tool-card";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -16,6 +15,8 @@ import {
 } from "@/components/ui/table";
 import { api } from "@/convex/_generated/api";
 import { useToastMutation } from "@/lib/use-toast-mutation";
+
+type AdminTool = FunctionReturnType<typeof api.admin.listTools>[number];
 
 export function AdminListings() {
   const tools = useQuery(api.admin.listTools, {});
@@ -30,23 +31,19 @@ export function AdminListings() {
       <TableHeader>
         <TableRow>
           <TableHead>Tool</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead>Owner</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>
-            <span className="sr-only">Actions</span>
-          </TableHead>
+          <TableHead>Lender</TableHead>
+          <TableHead>Trusted Lender</TableHead>
+          <TableHead className="text-right">Action</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {tools.map((tool) => (
           <TableRow key={tool._id}>
-            <TableCell className="font-medium">{tool.name}</TableCell>
-            <TableCell>{capitalize(tool.category)}</TableCell>
+            <TableCell className="font-semibold">{tool.name}</TableCell>
+            <TableCell>{tool.owner.displayName}</TableCell>
             <TableCell>
-              <PersonName person={tool.owner} />
+              <TrustSwitch tool={tool} />
             </TableCell>
-            <TableCell>{tool.isAvailable ? "Available" : "On loan"}</TableCell>
             <TableCell className="text-right">
               <RemoveToolButton tool={tool} />
             </TableCell>
@@ -57,7 +54,26 @@ export function AdminListings() {
   );
 }
 
-function RemoveToolButton({ tool }: { tool: Tool }) {
+/** Trust belongs to the person, so it changes on all of their listings at once. */
+function TrustSwitch({ tool }: { tool: AdminTool }) {
+  const { displayName, isTrustedLender } = tool.owner;
+  const setTrusted = useToastMutation(
+    api.admin.setTrustedLender,
+    isTrustedLender ? "Trusted badge removed" : `${displayName} is now a trusted lender`,
+  );
+  return (
+    <Switch
+      aria-label={`${displayName} is a trusted lender`}
+      checked={isTrustedLender}
+      disabled={setTrusted.isPending}
+      onCheckedChange={(checked) =>
+        setTrusted.run({ userId: tool.ownerId, isTrustedLender: checked })
+      }
+    />
+  );
+}
+
+function RemoveToolButton({ tool }: { tool: AdminTool }) {
   const remove = useToastMutation(api.admin.removeTool, `${tool.name} removed`);
   return (
     <ConfirmButton

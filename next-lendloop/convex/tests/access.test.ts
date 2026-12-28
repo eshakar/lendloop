@@ -57,7 +57,6 @@ describe("admin", () => {
 
     await expect(stranger.query(api.admin.listTools, {})).rejects.toThrow("Admins only");
     await expect(stranger.query(api.admin.listLoans, {})).rejects.toThrow("Admins only");
-    await expect(stranger.query(api.admin.listUsers, {})).rejects.toThrow("Admins only");
     await expect(stranger.mutation(api.admin.removeTool, { toolId })).rejects.toThrow("Admins only");
     await expect(
       stranger.mutation(api.admin.setTrustedLender, { userId, isTrustedLender: true }),
@@ -66,10 +65,12 @@ describe("admin", () => {
 
   it("an admin can remove a listing and mark a trusted lender", async () => {
     const { admin, stranger, toolId } = await setup();
-    const users = await admin.query(api.admin.listUsers, {});
-    const lena = users.find((user) => user.displayName === "Lena")!;
+    const [listing] = await admin.query(api.admin.listTools, {});
 
-    await admin.mutation(api.admin.setTrustedLender, { userId: lena._id, isTrustedLender: true });
+    await admin.mutation(api.admin.setTrustedLender, {
+      userId: listing.ownerId,
+      isTrustedLender: true,
+    });
     const [tool] = await stranger.query(api.tools.list, {});
     expect(tool.owner).toEqual({ displayName: "Lena", isTrustedLender: true });
 
@@ -118,6 +119,21 @@ describe("privacy", () => {
     ]);
   });
 
+  it("other people see a first name only", async () => {
+    const { t, borrower } = await setup();
+    const session = t.withIdentity({
+      name: "Priya Sharma",
+      subject: "clerk_Priya",
+      issuer: "https://clerk.test",
+      tokenIdentifier: "https://clerk.test|clerk_Priya",
+    });
+    await session.mutation(api.users.ensureCurrentUser, {});
+    await session.mutation(api.tools.create, { ...sampleTool, name: "Rake" });
+
+    const tools = await borrower.query(api.tools.list, {});
+    expect(tools.find((tool) => tool.name === "Rake")!.owner.displayName).toBe("Priya");
+  });
+
   it("no view returns an email or a Clerk ID", async () => {
     const { lender, borrower, admin, requestLoan } = await setup();
     const loanId = await requestLoan(1, 3);
@@ -127,7 +143,6 @@ describe("privacy", () => {
       await borrower.query(api.loans.listMyRequests, {}),
       await lender.query(api.loans.listIncoming, {}),
       await lender.query(api.users.current, {}),
-      await admin.query(api.admin.listUsers, {}),
       await admin.query(api.admin.listLoans, {}),
       await admin.query(api.admin.listTools, {}),
     ]);

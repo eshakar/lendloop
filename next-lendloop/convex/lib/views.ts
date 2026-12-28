@@ -51,3 +51,25 @@ export async function loanView(ctx: QueryCtx, loan: Doc<"loans">, today: string)
     requestedAt: loan._creationTime,
   };
 }
+
+/** What happened to a loan, oldest first. Built from records that already exist. */
+export async function loanActivity(ctx: QueryCtx, loan: Doc<"loans">) {
+  const events = await ctx.db
+    .query("outboxEvents")
+    .withIndex("by_loanId", (q) => q.eq("loanId", loan._id))
+    .collect();
+  const reminders = await ctx.db
+    .query("reminders")
+    .withIndex("by_loanId", (q) => q.eq("loanId", loan._id))
+    .collect();
+
+  return [
+    ...events.map((event) => ({ type: event.type, at: event._creationTime })),
+    ...reminders
+      .filter((reminder) => reminder.status === "sent")
+      .map((reminder) => ({
+        type: "reminder.sent" as const,
+        at: reminder.sentAt ?? reminder._creationTime,
+      })),
+  ].sort((a, b) => a.at - b.at);
+}

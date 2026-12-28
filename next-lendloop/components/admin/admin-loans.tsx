@@ -37,10 +37,10 @@ export function AdminLoans() {
       <TableBody>
         {loans.map((loan) => (
           <TableRow key={loan._id}>
-            <TableCell className="font-medium">{loan.toolName}</TableCell>
+            <TableCell className="font-semibold">{loan.toolName}</TableCell>
             <TableCell>{loan.lender.displayName}</TableCell>
             <TableCell>{loan.borrower.displayName}</TableCell>
-            <TableCell>{formatDateRange(loan.startDate, loan.endDate)}</TableCell>
+            <TableCell className="font-mono text-sm">{formatDateRange(loan.startDate, loan.endDate)}</TableCell>
             <TableCell>
               <LoanStatusBadge loan={loan} />
             </TableCell>

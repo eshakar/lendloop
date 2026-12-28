@@ -8,6 +8,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme="light"
       className="toaster group"
+      // Clears the bottom navigation on phones.
+      mobileOffset={{ bottom: 80 }}
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />

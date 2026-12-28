@@ -5,7 +5,8 @@ import { EmptyState, LoadingState } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
 import { useToastMutation } from "@/lib/use-toast-mutation";
-import { type Loan, LoanCard, LoanSection } from "./loan-card";
+import { type Loan, LoanList, LoanRow } from "./loan-list";
+import { LoanStatusBadge } from "./loan-status-badge";
 
 export function IncomingRequests() {
   const loans = useQuery(api.loans.listIncoming, {});
@@ -20,38 +21,34 @@ export function IncomingRequests() {
     );
   }
 
+  // Requests waiting for an answer come first, then tools that are out.
   const pending = loans.filter((loan) => loan.status === "pending");
   const approved = loans.filter((loan) => loan.status === "approved");
   const past = loans.filter((loan) => !pending.includes(loan) && !approved.includes(loan));
 
   return (
-    <div className="space-y-8">
-      {pending.length > 0 && (
-        <LoanSection title="Waiting for your answer">
-          {pending.map((loan) => (
-            <LoanCard key={loan._id} loan={loan} viewer="lender">
-              <AnswerButtons loan={loan} />
-            </LoanCard>
-          ))}
-        </LoanSection>
-      )}
-      {approved.length > 0 && (
-        <LoanSection title="Approved">
-          {approved.map((loan) => (
-            <LoanCard key={loan._id} loan={loan} viewer="lender">
-              <ReturnedButton loan={loan} />
-            </LoanCard>
-          ))}
-        </LoanSection>
-      )}
-      {past.length > 0 && (
-        <LoanSection title="Past">
-          {past.map((loan) => (
-            <LoanCard key={loan._id} loan={loan} viewer="lender" />
-          ))}
-        </LoanSection>
-      )}
-    </div>
+    <LoanList>
+      {[...pending, ...approved, ...past].map((loan) => (
+        <LoanRow
+          key={loan._id}
+          loan={loan}
+          href={`/incoming/${loan._id}`}
+          title={
+            <>
+              {loan.borrower.displayName}
+              <span className="font-normal"> · {loan.toolName}</span>
+            </>
+          }
+        >
+          {loan.status === "pending" ? (
+            <AnswerButtons loan={loan} />
+          ) : (
+            <LoanStatusBadge loan={loan} />
+          )}
+          {loan.status === "approved" && <ReturnedButton loan={loan} />}
+        </LoanRow>
+      ))}
+    </LoanList>
   );
 }
 
@@ -64,19 +61,19 @@ function AnswerButtons({ loan }: { loan: Loan }) {
   return (
     <>
       <Button
-        aria-label={`Approve ${request}`}
-        disabled={isPending}
-        onClick={() => approve.run({ loanId: loan._id })}
-      >
-        {approve.isPending ? "Approving..." : "Approve"}
-      </Button>
-      <Button
         variant="outline"
         aria-label={`Decline ${request}`}
         disabled={isPending}
         onClick={() => decline.run({ loanId: loan._id })}
       >
         {decline.isPending ? "Declining..." : "Decline"}
+      </Button>
+      <Button
+        aria-label={`Approve ${request}`}
+        disabled={isPending}
+        onClick={() => approve.run({ loanId: loan._id })}
+      >
+        {approve.isPending ? "Approving..." : "Approve"}
       </Button>
     </>
   );

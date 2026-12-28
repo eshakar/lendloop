@@ -11,9 +11,10 @@ export const ensureCurrentUser = mutation({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("Please sign in to continue.");
 
-    // Never falls back to the email address, because other people see this name.
+    // Other people see this name, so it is a first name only, and never falls
+    // back to the email address.
     const name = identity.name?.trim() || identity.nickname?.trim() || "Neighbor";
-    const displayName = name.slice(0, MAX_DISPLAY_NAME);
+    const displayName = name.split(/\s+/)[0].slice(0, MAX_DISPLAY_NAME);
 
     const user = await getCurrentUser(ctx);
     if (!user) {

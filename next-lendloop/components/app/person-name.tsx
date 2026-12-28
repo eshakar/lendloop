@@ -1,3 +1,4 @@
+import { BadgeCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export function PersonName({
@@ -6,9 +7,14 @@ export function PersonName({
   person: { displayName: string; isTrustedLender: boolean };
 }) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5">
+    <span className="inline-flex flex-wrap items-center gap-2">
       {person.displayName}
-      {person.isTrustedLender && <Badge variant="secondary">Trusted lender</Badge>}
+      {person.isTrustedLender && (
+        <Badge variant="highlight">
+          <BadgeCheck aria-hidden="true" />
+          Trusted Lender
+        </Badge>
+      )}
     </span>
   );
 }

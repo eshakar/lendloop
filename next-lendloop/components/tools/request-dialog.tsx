@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -49,30 +50,47 @@ export function RequestDialog({ tool }: { tool: Tool }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={changeOpen}>
-      <DialogTrigger render={<Button aria-label={`Request ${tool.name}`} />}>
-        Request to borrow
+      <DialogTrigger
+        render={
+          <Button
+            variant={tool.isAvailable ? "default" : "outline"}
+            aria-label={`Request ${tool.name}`}
+          />
+        }
+      >
+        {tool.isAvailable ? "Request" : "Request later dates"}
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Borrow {tool.name}</DialogTitle>
+        <DialogHeader className="gap-1">
+          <DialogTitle className="text-xl">Request to borrow</DialogTitle>
+          <p className="font-semibold text-primary">{tool.name}</p>
           <DialogDescription>
-            Pick the first day, then the last. For a single day, pick just one.
-            {!tool.isAvailable && " It is on loan now, but you can ask for later dates."}
+            {!tool.isAvailable && "On loan now, but you can ask for later dates. "}
+            Pick the first and last day, or just one.
           </DialogDescription>
         </DialogHeader>
-        <Calendar
-          mode="range"
-          selected={range}
-          onSelect={setRange}
-          disabled={unavailableDays}
-          excludeDisabled
-          className="mx-auto bg-transparent [--cell-size:--spacing(9)]"
-        />
-        <p aria-live="polite" className="text-center font-medium">
-          {startDate && endDate ? formatDateRange(startDate, endDate) : "No dates chosen yet"}
-        </p>
+        <div className="rounded-lg border bg-background">
+          <Calendar
+            mode="range"
+            selected={range}
+            onSelect={setRange}
+            disabled={unavailableDays}
+            excludeDisabled
+            className="mx-auto bg-transparent [--cell-size:--spacing(9)]"
+          />
+          <p
+            aria-live="polite"
+            className="flex flex-wrap justify-between gap-2 border-t px-4 py-3 text-sm"
+          >
+            <span>Selected dates</span>
+            <span className="font-mono">
+              {startDate && endDate ? formatDateRange(startDate, endDate) : "None yet"}
+            </span>
+          </p>
+        </div>
         <DialogFooter>
-          <Button size="lg" disabled={!startDate || !endDate || request.isPending} onClick={submit}>
+          <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
+          <Button disabled={!startDate || !endDate || request.isPending} onClick={submit}>
             {request.isPending ? "Sending..." : "Send request"}
           </Button>
         </DialogFooter>

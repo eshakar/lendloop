@@ -149,3 +149,24 @@ describe("events", () => {
     expect(await t.run((ctx) => ctx.db.query("outboxEvents").collect())).toHaveLength(1);
   });
 });
+
+describe("activity timeline", () => {
+  it("lists what happened in order, and only reminders that were sent", async () => {
+    const { t, lender, borrower, requestLoan } = await setup();
+    const loanId = await requestLoan(1, 2);
+    await lender.mutation(api.loans.approve, { loanId });
+    const sentAt = Date.now() + 1000;
+    await t.run(async (ctx) => {
+      await ctx.db.insert("reminders", { loanId, reminderKey: "a", status: "failed" });
+      await ctx.db.insert("reminders", { loanId, reminderKey: "b", status: "sent", sentAt });
+    });
+
+    const { activity } = await borrower.query(api.loans.get, { loanId });
+    expect(activity.map(({ type }) => type)).toEqual([
+      "loan.created",
+      "loan.approved",
+      "reminder.sent",
+    ]);
+    expect(activity[2].at).toBe(sentAt);
+  });
+});

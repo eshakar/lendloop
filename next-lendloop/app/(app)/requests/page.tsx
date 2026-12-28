@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { AppPage } from "@/components/app/app-page";
 import { MyRequests } from "@/components/loans/my-requests";
 
 export const metadata: Metadata = { title: "My requests" };
 
 export default function Page() {
   return (
-    <>
-      <h1 className="mb-6 text-3xl font-bold">My requests</h1>
+    <AppPage title="My requests">
       <MyRequests />
-    </>
+    </AppPage>
   );
 }

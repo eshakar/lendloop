@@ -1,19 +1,19 @@
 import { Badge } from "@/components/ui/badge";
-import type { Loan } from "./loan-card";
+import type { Loan } from "./loan-list";
 
 export function LoanStatusBadge({ loan }: { loan: Pick<Loan, "status" | "isOverdue"> }) {
-  if (loan.isOverdue) return <Badge variant="destructive">Overdue</Badge>;
+  if (loan.isOverdue) return <Badge variant="danger">Overdue</Badge>;
 
   switch (loan.status) {
     case "pending":
-      return <Badge className="bg-highlight text-highlight-foreground">Pending</Badge>;
+      return <Badge variant="warning">Pending</Badge>;
     case "approved":
-      return <Badge>Approved</Badge>;
-    case "returned":
-      return <Badge variant="secondary">Returned</Badge>;
+      return <Badge variant="success">Approved</Badge>;
     case "declined":
-      return <Badge variant="outline">Declined</Badge>;
+      return <Badge variant="danger">Declined</Badge>;
     case "cancelled":
-      return <Badge variant="outline">Cancelled</Badge>;
+      return <Badge variant="neutral">Cancelled</Badge>;
+    case "returned":
+      return <Badge variant="neutral">Returned</Badge>;
   }
 }

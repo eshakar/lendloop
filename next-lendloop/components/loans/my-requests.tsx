@@ -1,12 +1,13 @@
 "use client";
 
 import { useQuery } from "convex/react";
-import Link from "next/link";
+import { LinkButton } from "@/components/app/link-button";
 import { EmptyState, LoadingState } from "@/components/app/states";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
 import { useToastMutation } from "@/lib/use-toast-mutation";
-import { type Loan, LoanCard, LoanSection } from "./loan-card";
+import { type Loan, LoanList, LoanRow } from "./loan-list";
+import { LoanStatusBadge } from "./loan-status-badge";
 
 export function MyRequests() {
   const loans = useQuery(api.loans.listMyRequests, {});
@@ -18,36 +19,23 @@ export function MyRequests() {
         title="You have not asked to borrow anything"
         description="Find a tool, pick your dates, and the owner will answer your request."
         action={
-          <Link href="/browse" className={buttonVariants({ size: "lg" })}>
+          <LinkButton href="/browse" size="lg">
             Browse tools
-          </Link>
+          </LinkButton>
         }
       />
     );
   }
 
-  const current = loans.filter((loan) => loan.status === "pending" || loan.status === "approved");
-  const past = loans.filter((loan) => !current.includes(loan));
-
   return (
-    <div className="space-y-8">
-      {current.length > 0 && (
-        <LoanSection title="Current">
-          {current.map((loan) => (
-            <LoanCard key={loan._id} loan={loan} viewer="borrower">
-              {loan.status === "pending" && <CancelButton loan={loan} />}
-            </LoanCard>
-          ))}
-        </LoanSection>
-      )}
-      {past.length > 0 && (
-        <LoanSection title="Past">
-          {past.map((loan) => (
-            <LoanCard key={loan._id} loan={loan} viewer="borrower" />
-          ))}
-        </LoanSection>
-      )}
-    </div>
+    <LoanList>
+      {loans.map((loan) => (
+        <LoanRow key={loan._id} loan={loan} href={`/requests/${loan._id}`} title={loan.toolName}>
+          <LoanStatusBadge loan={loan} />
+          {loan.status === "pending" && <CancelButton loan={loan} />}
+        </LoanRow>
+      ))}
+    </LoanList>
   );
 }
 
@@ -60,7 +48,7 @@ function CancelButton({ loan }: { loan: Loan }) {
       disabled={cancel.isPending}
       onClick={() => cancel.run({ loanId: loan._id })}
     >
-      {cancel.isPending ? "Cancelling..." : "Cancel request"}
+      {cancel.isPending ? "Cancelling..." : "Cancel"}
     </Button>
   );
 }

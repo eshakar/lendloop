@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { AppPage } from "@/components/app/app-page";
+import { LoanDetails } from "@/components/loans/loan-details";
+
+export const metadata: Metadata = { title: "Loan details" };
+
+export default async function Page({ params }: PageProps<"/incoming/[loanId]">) {
+  const { loanId } = await params;
+  return (
+    <AppPage title="Loan details" backHref="/incoming">
+      <LoanDetails loanId={loanId} viewer="lender" />
+    </AppPage>
+  );
+}

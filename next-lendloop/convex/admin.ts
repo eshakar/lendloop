@@ -16,7 +16,13 @@ export const listTools = query({
       .withIndex("by_removedAt_and_category", (q) => q.eq("removedAt", undefined))
       .take(MAX_LISTED);
     const now = today();
-    return Promise.all(tools.map((tool) => toolView(ctx, tool, now)));
+    return Promise.all(
+      tools.map(async (tool) => ({
+        ...(await toolView(ctx, tool, now)),
+        // Needed for the trusted lender switch. Only admins receive it.
+        ownerId: tool.ownerId,
+      })),
+    );
   },
 });
 
@@ -42,20 +48,6 @@ export const listLoans = query({
     const loans = await ctx.db.query("loans").order("desc").take(MAX_LISTED);
     const now = today();
     return Promise.all(loans.map((loan) => loanView(ctx, loan, now)));
-  },
-});
-
-export const listUsers = query({
-  args: {},
-  handler: async (ctx) => {
-    await requireAdmin(ctx);
-    const users = await ctx.db.query("users").take(MAX_LISTED);
-    return users.map((user) => ({
-      _id: user._id,
-      displayName: user.displayName,
-      role: user.role,
-      isTrustedLender: user.isTrustedLender,
-    }));
   },
 });
 
