@@ -8,13 +8,37 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
+import type * as lib_auth from "../lib/auth.js";
+import type * as lib_dates from "../lib/dates.js";
+import type * as lib_loanChanges from "../lib/loanChanges.js";
+import type * as lib_loanRules from "../lib/loanRules.js";
+import type * as lib_validators from "../lib/validators.js";
+import type * as lib_views from "../lib/views.js";
+import type * as loans from "../loans.js";
+import type * as seed from "../seed.js";
+import type * as tools from "../tools.js";
+import type * as users from "../users.js";
+
 import type {
   ApiFromModules,
   FilterApi,
   FunctionReference,
 } from "convex/server";
 
-declare const fullApi: ApiFromModules<{}>;
+declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
+  "lib/auth": typeof lib_auth;
+  "lib/dates": typeof lib_dates;
+  "lib/loanChanges": typeof lib_loanChanges;
+  "lib/loanRules": typeof lib_loanRules;
+  "lib/validators": typeof lib_validators;
+  "lib/views": typeof lib_views;
+  loans: typeof loans;
+  seed: typeof seed;
+  tools: typeof tools;
+  users: typeof users;
+}>;
 
 /**
  * A utility for referencing Convex functions in your app's public API.

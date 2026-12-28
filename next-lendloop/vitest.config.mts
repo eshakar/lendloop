@@ -8,6 +8,7 @@ export default defineConfig({
           name: "convex",
           include: ["convex/**/*.test.ts"],
           environment: "edge-runtime",
+          env: { APP_TIMEZONE: "Asia/Kolkata", ALLOW_SEED: "true" },
           server: { deps: { inline: ["convex-test"] } },
         },
       },
