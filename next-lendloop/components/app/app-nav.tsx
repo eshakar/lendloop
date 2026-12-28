@@ -1,6 +1,5 @@
 "use client";
 
-import { useConvexAuth, useQuery } from "convex/react";
 import {
   Archive,
   Inbox,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { api } from "@/convex/_generated/api";
+import { useIsAdmin } from "@/lib/use-is-admin";
 import { cn } from "@/lib/utils";
 
 type NavLink = { href: string; label: string; shortLabel: string; icon: LucideIcon };
@@ -30,13 +29,6 @@ export const ADMIN_LINKS: NavLink[] = [
   { href: "/admin/loans", label: "All loans", shortLabel: "Loans", icon: Table2 },
   { href: "/admin/automation", label: "Automation", shortLabel: "Automation", icon: Zap },
 ];
-
-/** Only decides which links to show. Convex refuses admin requests from anyone else. */
-function useIsAdmin() {
-  const { isAuthenticated } = useConvexAuth();
-  const user = useQuery(api.users.current, isAuthenticated ? {} : "skip");
-  return user?.role === "admin";
-}
 
 const isWithin = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);

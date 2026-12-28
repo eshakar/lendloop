@@ -2,6 +2,7 @@ import { UserButton } from "@clerk/nextjs";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { AccountGate } from "./account-gate";
+import { AdminBadge } from "./admin-badge";
 import { LinkButton } from "./link-button";
 import { LogoMark } from "./logo";
 
@@ -36,7 +37,13 @@ export function AppPage({
           )}
           <h1 className="truncate text-xl font-semibold md:text-2xl">{title}</h1>
         </div>
-        <UserButton showName appearance={{ elements: { userButtonOuterIdentifier: "max-sm:hidden!" } }} />
+        <div className="flex shrink-0 items-center gap-3">
+          <AdminBadge />
+          <UserButton
+            showName
+            appearance={{ elements: { userButtonOuterIdentifier: "max-sm:hidden!" } }}
+          />
+        </div>
       </header>
       <main id="main" className="flex-1 px-4 pt-6 pb-28 md:p-8">
         <div className="mx-auto max-w-5xl">
