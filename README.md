@@ -4,15 +4,29 @@ A neighborhood tool-lending board: borrow what you need, lend what you don't.
 Neighbors list tools, request them for a range of dates, and get notifications
 and overdue reminders through n8n.
 
+## Screenshots
+
+**Landing page.** Anyone can see which tools are available.
+
 ![Landing page with the live list of available tools](next-lendloop/docs/landing.jpg)
 
-| Browse tools | A loan and its timeline |
+| Browse tools | Pick dates and send a request |
 |---|---|
-| ![Browse page](next-lendloop/docs/browse.jpg) | ![Loan details with a sent reminder](next-lendloop/docs/loan.jpg) |
+| ![Browse page](next-lendloop/docs/browse.jpg) | ![Request form with a calendar where booked days are greyed out](next-lendloop/docs/request.jpg) |
 
-Admins also see what went wrong in the automation:
+| The borrower follows their requests | The lender answers requests and marks returns |
+|---|---|
+| ![My requests page with a cancelled and an approved request](next-lendloop/docs/my-requests.jpg) | ![Loan details with a Mark as returned button](next-lendloop/docs/lender.jpg) |
 
-![Automation page with notifications that are being retried](next-lendloop/docs/automation.jpg)
+| An overdue loan, with its reminder | Admins see failed and retrying notifications |
+|---|---|
+| ![Overdue loan with a sent reminder in the timeline](next-lendloop/docs/loan.jpg) | ![Automation page with notifications that are being retried](next-lendloop/docs/automation.jpg) |
+
+**On a phone**
+
+<img src="next-lendloop/docs/phone.jpg" alt="Landing page at phone width" width="260">
+
+## Project folders
 
 - `next-lendloop/`: Next.js web app and Convex backend
 - `nest-lendloop/`: NestJS notification service, plus the n8n workflows in `n8n/workflows/`
