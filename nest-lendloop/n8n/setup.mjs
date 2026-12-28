@@ -8,6 +8,7 @@ import { join } from 'node:path';
 // The IDs are fixed because the workflow files refer to them.
 const credentials = [
   ['lendloopConvexToN8n', 'LendLoop: Convex to n8n', 'CONVEX_TO_N8N_SECRET'],
+  ['lendloopN8nToConvex', 'LendLoop: n8n to Convex', 'N8N_TO_CONVEX_SECRET'],
   ['lendloopN8nToNest', 'LendLoop: n8n to NestJS', 'N8N_TO_NEST_SECRET'],
 ].map(([id, name, variable]) => {
   const hmacSecret = process.env[variable];

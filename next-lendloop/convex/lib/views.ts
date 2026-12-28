@@ -52,6 +52,12 @@ export async function loanView(ctx: QueryCtx, loan: Doc<"loans">, today: string)
   };
 }
 
+export async function loanToolName(ctx: QueryCtx, loanId: Id<"loans">): Promise<string> {
+  const loan = await ctx.db.get("loans", loanId);
+  const tool = loan && (await ctx.db.get("tools", loan.toolId));
+  return tool?.name ?? "Removed tool";
+}
+
 /** What happened to a loan, oldest first. Built from records that already exist. */
 export async function loanActivity(ctx: QueryCtx, loan: Doc<"loans">) {
   const events = await ctx.db

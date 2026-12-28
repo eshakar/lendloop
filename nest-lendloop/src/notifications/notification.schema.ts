@@ -1,9 +1,15 @@
 import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
 import { z } from 'zod';
 
-/** Unknown fields are rejected, so nothing extra can slip in. */
-export const notificationSchema = z.strictObject({
+const commonFields = {
   idempotencyKey: z.string().min(1).max(200),
+  recipientId: z.string().regex(/^user_[A-Za-z0-9]{1,60}$/),
+  toolName: z.string().min(1).max(100),
+  endDate: z.iso.date(),
+};
+
+const loanChangeSchema = z.strictObject({
+  ...commonFields,
   template: z.enum([
     'loan.created',
     'loan.approved',
@@ -11,11 +17,20 @@ export const notificationSchema = z.strictObject({
     'loan.cancelled',
     'loan.returned',
   ]),
-  recipientId: z.string().regex(/^user_[A-Za-z0-9]{1,60}$/),
-  toolName: z.string().min(1).max(100),
   startDate: z.iso.date(),
-  endDate: z.iso.date(),
 });
+
+const overdueSchema = z.strictObject({
+  ...commonFields,
+  template: z.literal('loan.overdue'),
+  daysOverdue: z.int().positive(),
+});
+
+/** Each template gets only its own fields. Unknown fields are rejected. */
+export const notificationSchema = z.discriminatedUnion('template', [
+  loanChangeSchema,
+  overdueSchema,
+]);
 
 export type Notification = z.infer<typeof notificationSchema>;
 

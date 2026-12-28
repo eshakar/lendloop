@@ -271,19 +271,6 @@
       }
     },
     {
-      "id": "stop",
-      "name": "Mark run as failed",
-      "type": "n8n-nodes-base.stopAndError",
-      "typeVersion": 1,
-      "position": [
-        2200,
-        0
-      ],
-      "parameters": {
-        "errorMessage": "The notification service did not confirm delivery. Convex will retry."
-      }
-    },
-    {
       "id": "note",
       "name": "About the signature check",
       "type": "n8n-nodes-base.stickyNote",
@@ -412,21 +399,11 @@
           }
         ]
       ]
-    },
-    "Answer 502": {
-      "main": [
-        [
-          {
-            "node": "Mark run as failed",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "errorWorkflow": "lendloopErrorHandler"
   },
   "pinData": {}
 }

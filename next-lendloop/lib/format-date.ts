@@ -7,6 +7,9 @@ export const toDateString = (date: Date) => format(date, "yyyy-MM-dd");
 export const formatDay = (date: Date | number) =>
   format(date, isThisYear(date) ? "MMM d" : "MMM d, yyyy");
 
+/** "Jan 8, 09:30" */
+export const formatDateTime = (date: Date | number) => `${formatDay(date)}, ${format(date, "HH:mm")}`;
+
 export const formatDate = (date: string) => formatDay(parseISO(date));
 
 export function formatDateRange(startDate: string, endDate: string): string {

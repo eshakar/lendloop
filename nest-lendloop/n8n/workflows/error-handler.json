@@ -1,0 +1,130 @@
+{
+  "id": "lendloopErrorHandler",
+  "name": "LendLoop 3: Error handler",
+  "nodes": [
+    {
+      "id": "trigger",
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "summary",
+      "name": "Write a short summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Only a short summary leaves n8n: no stack trace, no input data, no addresses.\nconst { execution, trigger, workflow } = $input.first().json;\nconst error = execution?.error ?? trigger?.error;\nconst message = String(error?.message ?? 'Unknown error')\n  .split('\\n')[0]\n  .replace(/\\S+@\\S+/g, '[email]')\n  .replace(/\\buser_\\w+/g, '[user]')\n  .replace(/https?:\\/\\/\\S+/g, '[address]')\n  .slice(0, 200);\nconst step = String(execution?.lastNodeExecuted ?? 'the trigger').slice(0, 60);\n\nconst body = JSON.stringify({\n  // A failed trigger has no execution, so the current run's ID stands in for it.\n  executionId: String(execution?.id ?? `trigger-${$execution.id}`),\n  workflowName: String(workflow.name).slice(0, 100),\n  errorSummary: `Stopped at \"${step}\": ${message}`,\n});\nconst timestamp = String(Date.now());\nreturn [{ json: { body, timestamp, signedText: `${timestamp}.POST./n8n/failures.${body}` } }];\n"
+      }
+    },
+    {
+      "id": "sign",
+      "name": "Sign for Convex",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.signedText }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "lendloopN8nToConvex",
+          "name": "LendLoop: n8n to Convex"
+        }
+      }
+    },
+    {
+      "id": "report",
+      "name": "Report to Convex",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3211/n8n/failures",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-LendLoop-Timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "X-LendLoop-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 6000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Write a short summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write a short summary": {
+      "main": [
+        [
+          {
+            "node": "Sign for Convex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign for Convex": {
+      "main": [
+        [
+          {
+            "node": "Report to Convex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

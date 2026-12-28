@@ -21,7 +21,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
   return (
     <>
       {/* The sidebar has these links on larger screens. */}
-      <nav aria-label="Admin" className="mb-4 flex gap-2 md:hidden">
+      <nav aria-label="Admin" className="mb-4 flex flex-wrap gap-2 md:hidden">
         {ADMIN_LINKS.map(({ href, label }) => (
           <LinkButton
             key={href}

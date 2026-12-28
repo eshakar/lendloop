@@ -135,6 +135,22 @@ describe('POST /notifications', () => {
     });
   });
 
+  it('sends an overdue reminder, and only with the fields it needs', async () => {
+    await start();
+    const { idempotencyKey, recipientId, toolName, endDate } = notification;
+    const reminder = {
+      idempotencyKey,
+      recipientId,
+      toolName,
+      endDate,
+      template: 'loan.overdue',
+      daysOverdue: 2,
+    };
+    await post({ ...reminder, startDate: '2030-01-01' }).expect(400);
+    await post(reminder).expect(200);
+    expect(output).toContain('Reminder: please return Cordless drill');
+  });
+
   it('delivers the same idempotency key once', async () => {
     await start();
     await post(notification).expect(200);

@@ -34,6 +34,7 @@ type Env = {
   readonly APP_TIMEZONE: string;
   readonly CLERK_JWT_ISSUER_DOMAIN: string;
   readonly CONVEX_TO_N8N_SECRET: string;
+  readonly N8N_TO_CONVEX_SECRET: string;
   readonly N8N_WEBHOOK_URL: string;
 };
 

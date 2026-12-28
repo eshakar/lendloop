@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Table2,
   Wrench,
+  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -27,6 +28,7 @@ const LINKS: NavLink[] = [
 export const ADMIN_LINKS: NavLink[] = [
   { href: "/admin/listings", label: "Listings", shortLabel: "Listings", icon: ShieldCheck },
   { href: "/admin/loans", label: "All loans", shortLabel: "Loans", icon: Table2 },
+  { href: "/admin/automation", label: "Automation", shortLabel: "Automation", icon: Zap },
 ];
 
 /** Only decides which links to show. Convex refuses admin requests from anyone else. */

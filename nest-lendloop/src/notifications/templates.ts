@@ -7,6 +7,15 @@ interface Message {
 
 /** Plain text only, so a tool name can never inject markup into an email. */
 export function renderMessage(notification: Notification): Message {
+  if (notification.template === 'loan.overdue') {
+    const { toolName, endDate, daysOverdue } = notification;
+    const days = daysOverdue === 1 ? '1 day' : `${daysOverdue} days`;
+    return {
+      subject: `Reminder: please return ${toolName}`,
+      text: `${toolName} was due back on ${endDate}, ${days} ago. Please return it to your neighbor.`,
+    };
+  }
+
   const { template, toolName, startDate, endDate } = notification;
   const dates =
     startDate === endDate
