@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { ConnectionStatus } from "@/components/connection-status";
+import { BrowseTools } from "@/components/tools/browse-tools";
 
 export const metadata: Metadata = { title: "Browse tools" };
 
-export default function BrowsePage() {
+export default function Page() {
   return (
     <>
-      <h1 className="mb-4 text-3xl font-bold">Browse tools</h1>
-      <ConnectionStatus />
+      <h1 className="mb-6 text-3xl font-bold">Browse tools</h1>
+      <BrowseTools />
     </>
   );
 }

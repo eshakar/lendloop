@@ -3,6 +3,10 @@
 @import "shadcn/tailwind.css";
 @import "@clerk/ui/themes/shadcn.css";
 
+/* LendLoop has a light theme only. Without this line, the dark: classes in the
+   shadcn components would follow the operating system setting. */
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
